@@ -40,8 +40,8 @@ dependencies:
   flutter_screenutil: ^5.9.3
 
   # Notifiche
-  flutter_local_notifications: ^19.5.0
-  timezone: ^0.10.1
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
   flutter_timezone: ^5.0.1
 
   # Lint

@@ -72,7 +72,7 @@ class NotificationService {
     );
 
     await _notifications.initialize(
-      initSettings,
+      settings: initSettings,
       onDidReceiveNotificationResponse: _onNotificationTapped,
       onDidReceiveBackgroundNotificationResponse: _onNotificationTappedBackground,
     );
@@ -259,11 +259,11 @@ class NotificationService {
     );
 
     await _notifications.zonedSchedule(
-      _dailyReminderId,
-      title,
-      body,
-      tzScheduledDate,
-      notificationDetails,
+      id: _dailyReminderId,
+      title: title,
+      body: body,
+      scheduledDate: tzScheduledDate,
+      notificationDetails: notificationDetails,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
@@ -325,17 +325,17 @@ class NotificationService {
     );
 
     await _notifications.show(
-      _budgetLimitId,
-      title,
-      body,
-      const NotificationDetails(android: androidDetails, iOS: iosDetails),
+      id: _budgetLimitId,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(android: androidDetails, iOS: iosDetails),
     );
   }
 
   // --- CANCELLAZIONE E PULIZIA ---
   // Metodi di utility per rimuovere notifiche specifiche o resettare i badge dell'app.
   Future<void> cancelDailyReminder() async {
-    await _notifications.cancel(_dailyReminderId);
+    await _notifications.cancel(id: _dailyReminderId);
   }
 
   Future<void> cancelAllNotifications() async {
