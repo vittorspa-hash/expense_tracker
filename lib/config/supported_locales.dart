@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FILE: config/supported_locales.dart
 /// DESCRIZIONE: Configurazione centralizzata delle lingue supportate dall'app

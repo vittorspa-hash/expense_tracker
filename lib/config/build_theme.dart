@@ -1,5 +1,5 @@
 import 'package:expense_tracker/config/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 ThemeData buildTheme(Brightness brightness) {

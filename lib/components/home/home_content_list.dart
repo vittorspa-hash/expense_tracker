@@ -3,7 +3,7 @@ import 'package:expense_tracker/components/home/search_and_sort_bar.dart';
 import 'package:expense_tracker/components/shared/swipe_to_delete_expense_tile.dart';
 import 'package:expense_tracker/config/di/riverpod_providers.dart';
 import 'package:expense_tracker/utils/expense_calculator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:expense_tracker/config/app_colors.dart';

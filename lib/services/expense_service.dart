@@ -6,7 +6,7 @@ import 'package:expense_tracker/services/currency_service.dart';
 import 'package:expense_tracker/utils/expense_calculator.dart';
 import 'package:expense_tracker/utils/repository_failure.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// FILE: expense_service.dart

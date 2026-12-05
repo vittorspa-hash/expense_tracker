@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:expense_tracker/config/app_colors.dart';
 import 'package:expense_tracker/config/di/riverpod_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// FILE: floating_nav_bar.dart

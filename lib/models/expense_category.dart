@@ -1,5 +1,5 @@
 import 'package:expense_tracker/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FILE: expense_category.dart
 /// DESCRIZIONE: Enum di dominio per le categorie di spesa supportate dall'applicazione.

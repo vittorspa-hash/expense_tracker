@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FILE: app_colors.dart
 /// DESCRIZIONE: Classe statica che centralizza la palette colori dell'applicazione.

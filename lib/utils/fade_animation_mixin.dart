@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FILE: fade_animation_mixin.dart
 /// DESCRIZIONE: Mixin riutilizzabile per aggiungere un'animazione di ingresso (Fade In)

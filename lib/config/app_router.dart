@@ -3,7 +3,7 @@ import 'package:expense_tracker/pages/days_page.dart';
 import 'package:expense_tracker/pages/edit_expense_page.dart';
 import 'package:expense_tracker/pages/months_page.dart';
 import 'package:expense_tracker/pages/new_expense_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FILE: app_router.dart
 /// DESCRIZIONE: Routes di navigazione dell'applicazione.
