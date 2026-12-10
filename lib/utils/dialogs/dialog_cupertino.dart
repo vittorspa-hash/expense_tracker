@@ -195,26 +195,24 @@ Future<T?> _cupertinoPickerSheet<T>(
 }) async {
   return await showCupertinoModalPopup<T>(
     context: context,
-    builder: (ctx) => Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PickerHeader(
-              textColor: DialogUtils.textColor(context),
-              onConfirm: buildOnConfirm(ctx),
-            ),
-            Divider(height: 0, thickness: 1.h),
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.h),
-              child: Center(child: picker),
-            ),
-          ],
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: EdgeInsets.all(8.w),
+        child: CupertinoNativeGlassContainer(
+          cornerRadius: 32.r,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PickerHeader(
+                textColor: DialogUtils.textColor(context),
+                onConfirm: buildOnConfirm(ctx),
+              ),
+              Padding(
+                padding: EdgeInsets.only(bottom: 8.h),
+                child: Center(child: picker),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -273,8 +271,9 @@ Future<TimeOfDay?> _cupertinoTimePicker(
   );
 }
 /// Header con Annulla/Conferma per i picker a comparsa iOS (data, ora).
+/// Header con Annulla/Conferma per i picker a comparsa iOS (data, ora).
 class PickerHeader extends StatelessWidget {
-  final Color textColor;
+  final Color textColor; // non più usato: il colore lo decide il nativo
   final VoidCallback? onCancel;
   final VoidCallback onConfirm;
 
@@ -293,18 +292,14 @@ class PickerHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CupertinoButton(
-            padding: EdgeInsets.zero,
+          CupertinoNativeButton.glass(
             onPressed: onCancel ?? () => Navigator.pop(context, null),
-            child: Text(loc.cancel, style: TextStyle(color: textColor, fontSize: 14.sp)),
+            child: Text(loc.cancel),
           ),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
+          CupertinoNativeButton.glassProminent(
+            color: AppColors.primary,
             onPressed: onConfirm,
-            child: Text(
-              loc.ok,
-              style: TextStyle(color: textColor, fontSize: 14.sp, fontWeight: FontWeight.w600),
-            ),
+            child: Text(loc.ok),
           ),
         ],
       ),
