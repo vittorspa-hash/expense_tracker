@@ -4,6 +4,9 @@ import 'package:expense_tracker/config/app_colors.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+// Gli import seguenti servono solo a dialog_cupertino.dart (part of).
+// L'enum CupertinoDatePickerMode è quello di Flutter, deprecato a favore di
+// cupertino_ui, ma è quello che usa ancora cupertino_native_ui.
 // ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart'
     as flutter_cupertino
@@ -26,21 +29,34 @@ part 'dialog_material.dart';
 /// DESCRIZIONE: Classe di utilità statica per la gestione centralizzata dei dialoghi.
 /// Ogni metodo pubblico qui espone l'API unica (showConfirmDialog, showSortSheet,
 /// ecc.) e delega l'implementazione concreta alle funzioni private definite in
-/// dialog_cupertino.dart (stile iOS) e dialog_material.dart (stile Android),
-/// tenute insieme tramite part/part of: i tre file restano un'unica libreria
-/// logica, quindi le funzioni "_cupertinoXxx"/"_materialXxx" restano private
-/// all'esterno del modulo e nessuna chiamata altrove nel progetto cambia.
+/// dialog_cupertino.dart (iOS) e dialog_material.dart (Android), tenute insieme
+/// tramite part/part of: i tre file restano un'unica libreria logica, quindi le
+/// funzioni "_cupertinoXxx"/"_materialXxx" restano private all'esterno del
+/// modulo e nessuna chiamata altrove nel progetto cambia.
+///
+/// Su iOS dialoghi, sheet, campi di testo e picker sono controlli NATIVI
+/// (cupertino_native_ui, con il design Liquid Glass su iOS 26+); su Android
+/// sono widget Material. Le due varianti hanno lo stesso risultato, ma
+/// qualche dettaglio differisce (vedi dialog_cupertino.dart).
 ///
 /// Organizzazione:
-/// - dialog_utils.dart: API pubblica + helper/widget condivisi non legati a
-///   una piattaforma specifica.
-/// - dialog_cupertino.dart: implementazioni e widget specifici per iOS.
-/// - dialog_material.dart: implementazioni e widget specifici per Android.
+/// - dialog_utils.dart: API pubblica, helper condivisi e i widget usati solo
+///   dalla variante Material (DialogCheckboxRow, InputDialogWidget).
+/// - dialog_cupertino.dart: implementazioni iOS (controlli nativi).
+/// - dialog_material.dart: implementazioni Android (widget Material).
 
+/// Descrizione di un'azione di dialogo, indipendente dalla piattaforma: ogni
+/// variante la trasforma nel proprio pulsante.
 class _DialogActionSpec {
   final String text;
+
+  /// Valore restituito dal dialogo quando l'azione viene scelta.
   final bool? value;
-  final bool isCancel; // iOS: azione in grassetto con ruolo "annulla"
+
+  /// iOS: azione in grassetto con ruolo "annulla".
+  final bool isCancel;
+
+  /// Azione distruttiva (testo rosso).
   final bool isDestructive;
 
   const _DialogActionSpec(
@@ -70,53 +86,15 @@ class DialogUtils {
     return t == loc.delete.toLowerCase() || t == loc.logout.toLowerCase();
   }
 
-  /// Titolo standard per i bottom sheet, identico su entrambe le piattaforme.
+  /// Titolo standard per i bottom sheet Material.
   static Widget buildSheetTitle(String title) => Text(
     title,
     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
   );
 
-  /// Pulsante d'azione per i Dialoghi (Alert). Dispatcha alla variante
-  /// per-piattaforma: iOS (CupertinoDialogAction) o Android (TextButton).
-  static Widget buildActionButton(
-    BuildContext context,
-    String text,
-    Color color, [
-    bool? returnValue,
-  ]) {
-    return isIOS
-        ? _cupertinoActionButton(context, text, color, returnValue)
-        : _materialActionButton(context, text, color, returnValue);
-  }
-
-  /// Pulsante d'azione per i Bottom Sheet. Dispatcha alla variante per-piattaforma.
-  static Widget buildSheetAction(
-    BuildContext context, {
-    required String text,
-    required VoidCallback onPressed,
-    required bool isDark,
-    bool isDestructive = false,
-    bool isCancel = false,
-  }) {
-    return isIOS
-        ? _cupertinoSheetAction(
-            context,
-            text: text,
-            onPressed: onPressed,
-            isDark: isDark,
-            isDestructive: isDestructive,
-            isCancel: isCancel,
-          )
-        : _materialSheetAction(
-            text: text,
-            onPressed: onPressed,
-            isDark: isDark,
-            isDestructive: isDestructive,
-          );
-  }
-
   // --- DIALOGHI DI BASE ---
 
+  /// Dialogo informativo con il solo pulsante OK.
   static Future<void> showInfoDialog(
     BuildContext context, {
     required String title,
@@ -133,6 +111,8 @@ class DialogUtils {
     );
   }
 
+  /// Dialogo di conferma. Restituisce true se l'utente conferma, false se
+  /// annulla, null se chiude senza scegliere (su Android, toccando fuori).
   static Future<bool?> showConfirmDialog(
     BuildContext context, {
     required String title,
@@ -161,7 +141,9 @@ class DialogUtils {
     );
   }
 
-  // Mostra un dialogo con una checkbox di stato (es. "Non mostrare più").
+  /// Dialogo con l'opzione "Non mostrare più". Restituisce true se l'utente
+  /// l'ha scelta. Su Android è una checkbox; su iOS, dove un alert nativo non
+  /// ha checkbox, è un'azione a parte accanto a quella di conferma.
   static Future<bool> showInstructionDialog(
     BuildContext context, {
     required String title,
@@ -193,6 +175,16 @@ class DialogUtils {
 
   // --- DIALOGHI DI INPUT ---
 
+  /// Dialogo con uno o più campi di testo. Ogni campo in `fields` può avere
+  /// "initialValue", "hintText" (o "label"), "keyboardType" e "obscureText".
+  /// Restituisce i testi nell'ordine dei campi se l'utente conferma, altrimenti
+  /// null.
+  ///
+  /// iOS: alert nativo, senza icona occhio per la password né "prefixIcon";
+  /// "Password dimenticata?" è un'azione che chiude il dialogo e poi chiama
+  /// [onForgotPassword] (il risultato è null).
+  /// Android: dialogo Material con occhio e link "Password dimenticata?" che
+  /// lascia il dialogo aperto.
   static Future<List<String>?> showInputDialogAdaptive(
     BuildContext context, {
     required String title,
@@ -230,6 +222,8 @@ class DialogUtils {
 
   // --- BOTTOM SHEETS & MENU ---
 
+  /// Sheet di scelta per l'ordinamento. Restituisce il "criteria" dell'opzione
+  /// scelta, oppure null se l'utente annulla.
   static Future<String?> showSortSheet(
     BuildContext context, {
     required bool isDark,
@@ -259,6 +253,8 @@ class DialogUtils {
 
   // --- DATE & TIME PICKERS ---
 
+  /// Selettore di data (default: dal 2000 a oggi). iOS: calendario nativo in un
+  /// pannello a comparsa. Restituisce la data scelta, oppure null se annulla.
   static Future<DateTime?> showDatePickerAdaptive(
     BuildContext context, {
     required DateTime initialDate,
@@ -287,6 +283,9 @@ class DialogUtils {
           );
   }
 
+  /// Selettore di ora. iOS: ruota nativa in un pannello a comparsa (il formato
+  /// 12/24 ore segue il dispositivo). Restituisce l'ora scelta, oppure null se
+  /// annulla.
   static Future<TimeOfDay?> showTimePickerAdaptive(
     BuildContext context, {
     required TimeOfDay initialTime,
@@ -307,6 +306,8 @@ class DialogUtils {
           );
   }
 
+  /// Sheet di scelta dell'anno. Restituisce l'anno scelto, oppure null se
+  /// l'utente annulla.
   static Future<String?> showYearPickerAdaptive(
     BuildContext context, {
     required List<String> years,
@@ -359,10 +360,11 @@ class DialogUtils {
   }
 }
 
-// --- WIDGET CONDIVISI (platform-agnostic) ---
+// --- WIDGET USATI SOLO DALLA VARIANTE MATERIAL (Android) ---
+// Su iOS il dialogo con "Non mostrare più" e quello di input sono alert nativi
+// (vedi dialog_cupertino.dart) e non usano questi widget.
 
-/// Riga con checkbox adattiva (Checkbox.adaptive gestisce da sola lo stile
-/// per piattaforma), usata identica da entrambe le varianti di showInstructionDialog.
+/// Riga con checkbox per il dialogo "Non mostrare più" su Android.
 class DialogCheckboxRow extends StatelessWidget {
   final bool value;
   final String label;
@@ -398,8 +400,7 @@ class DialogCheckboxRow extends StatelessWidget {
   }
 }
 
-/// Contenuto condiviso (testo + checkbox) di showInstructionDialog, identico
-/// su entrambe le piattaforme: solo il "contenitore" del dialog differisce.
+/// Contenuto (testo + checkbox) del dialogo "Non mostrare più" su Android.
 Widget _instructionDialogContent({
   required String message,
   required String checkboxLabel,
@@ -411,7 +412,7 @@ Widget _instructionDialogContent({
     children: [
       Text(
         message,
-        style: TextStyle(fontSize: DialogUtils.isIOS ? 13.sp : 14.sp),
+        style: TextStyle(fontSize: 14.sp),
         textAlign: TextAlign.center,
       ),
       SizedBox(height: 16.h),
@@ -424,8 +425,9 @@ Widget _instructionDialogContent({
   );
 }
 
-// --- INPUT DIALOG WIDGET (stato condiviso, chrome per-piattaforma) ---
-
+/// Dialogo di input Material (Android): gestisce i controller, il focus e
+/// la visibilità della password di ogni campo, e delega il contenitore a
+/// _materialInputDialogChrome (dialog_material.dart).
 class InputDialogWidget extends StatefulWidget {
   final String title;
   final List<Map<String, dynamic>> fields;

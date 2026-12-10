@@ -25,53 +25,10 @@ part of 'dialog_utils.dart';
 ///   nativi di UIKit.
 ///
 /// Organizzazione:
-/// - Helper in stile Cupertino classico (ancora widget Flutter).
 /// - Dialoghi nativi: generico (info/conferma), istruzioni, input.
 /// - Sheet nativi: ordinamento, anno.
 /// - Picker a comparsa: pannello in vetro, header nativo, data e ora.
 
-// --- HELPER IN STILE CUPERTINO CLASSICO (widget Flutter) ---
-// Usati da DialogUtils.buildActionButton e DialogUtils.buildSheetAction.
-// Disegnano ancora il vecchio stile iOS: non fanno parte dei dialoghi nativi.
-
-Widget _cupertinoActionButton(
-  BuildContext context,
-  String text,
-  Color color,
-  bool? returnValue,
-) {
-  return CupertinoDialogAction(
-    isDefaultAction: returnValue != false,
-    isDestructiveAction:
-        returnValue == true && DialogUtils.isDestructiveAction(context, text),
-    onPressed: () => Navigator.pop(context, returnValue),
-    child: Text(text, style: TextStyle(color: color, fontSize: 14.sp)),
-  );
-}
-
-Widget _cupertinoSheetAction(
-  BuildContext context, {
-  required String text,
-  required VoidCallback onPressed,
-  required bool isDark,
-  required bool isDestructive,
-  required bool isCancel,
-}) {
-  return CupertinoActionSheetAction(
-    isDefaultAction: isCancel,
-    isDestructiveAction: isDestructive,
-    onPressed: onPressed,
-    child: Text(
-      text,
-      style: TextStyle(
-        color: isDestructive
-            ? AppColors.delete
-            : (isDark ? AppColors.textLight : AppColors.textDark),
-        fontSize: 17.sp,
-      ),
-    ),
-  );
-}
 
 // --- DIALOGHI NATIVI ---
 

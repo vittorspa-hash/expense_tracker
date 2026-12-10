@@ -120,7 +120,7 @@ Widget _materialInputDialogChrome(
     title: Text(title, style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.bold)),
     content: SingleChildScrollView(child: content),
     actions: [
-      DialogUtils.buildActionButton(context, cancelText, textColor, null),
+      _materialActionButton(context, cancelText, textColor, null),
       _materialActionButton(context, confirmText, textColor, null, onConfirm),
     ],
   );
