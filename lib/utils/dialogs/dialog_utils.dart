@@ -5,7 +5,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cupertino_native_ui/cupertino_native_ui.dart'
-    show CupertinoNativeAlertDialog, CupertinoNativeDialogAction;
+    show
+        CupertinoNativeActionSheet,
+        CupertinoNativeAlertDialog,
+        CupertinoNativeDialogAction;
 
 part 'dialog_cupertino.dart';
 part 'dialog_material.dart';

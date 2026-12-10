@@ -135,30 +135,24 @@ Future<String?> _cupertinoSortSheet(
   required String title,
   required String cancelLabel,
 }) async {
-  return await showCupertinoModalPopup<String>(
+  String? result;
+  await CupertinoNativeActionSheet.show(
     context: context,
-    builder: (_) => CupertinoActionSheet(
-      title: DialogUtils.buildSheetTitle(title),
-      actions: options.map((opt) {
-        return _cupertinoSheetAction(
-          context,
-          text: opt["title"] ?? "",
-          isDark: isDark,
-          isDestructive: false,
-          isCancel: false,
-          onPressed: () => Navigator.pop(context, opt["criteria"]),
-        );
-      }).toList(),
-      cancelButton: _cupertinoSheetAction(
-        context,
-        text: cancelLabel,
-        isDark: isDark,
-        isDestructive: false,
-        isCancel: true,
-        onPressed: () => Navigator.pop(context, null),
+    title: title,
+    actions: [
+      ...options.map(
+        (opt) => CupertinoNativeDialogAction(
+          child: Text(opt["title"] ?? ""),
+          onPressed: () => result = opt["criteria"],
+        ),
       ),
-    ),
+      CupertinoNativeDialogAction(
+        child: Text(cancelLabel),
+        isDefaultAction: true,
+      ),
+    ],
   );
+  return result;
 }
 
 Future<String?> _cupertinoYearPicker(
@@ -169,39 +163,24 @@ Future<String?> _cupertinoYearPicker(
   required String title,
   required String cancelLabel,
 }) async {
-  final txtColor = DialogUtils.textColor(context);
-
-  Widget buildItem(String year) => Text(
-        year,
-        style: TextStyle(
-          color: txtColor,
-          fontWeight: year == selectedYear ? FontWeight.bold : FontWeight.normal,
-          fontSize: 17.sp,
-        ),
-      );
-
-  return await showCupertinoModalPopup<String>(
+  String? result;
+  await CupertinoNativeActionSheet.show(
     context: context,
-    builder: (_) => CupertinoActionSheet(
-      title: DialogUtils.buildSheetTitle(title),
-      actions: years
-          .map(
-            (year) => CupertinoActionSheetAction(
-              onPressed: () => Navigator.pop(context, year),
-              child: buildItem(year),
-            ),
-          )
-          .toList(),
-      cancelButton: _cupertinoSheetAction(
-        context,
-        text: cancelLabel,
-        isDark: isDark,
-        isDestructive: false,
-        isCancel: true,
-        onPressed: () => Navigator.pop(context),
+    title: title,
+    actions: [
+      ...years.map(
+        (year) => CupertinoNativeDialogAction(
+          child: Text(year == selectedYear ? "✓  $year" : year),
+          onPressed: () => result = year,
+        ),
       ),
-    ),
+      CupertinoNativeDialogAction(
+        child: Text(cancelLabel),
+        isDefaultAction: true,
+      ),
+    ],
   );
+  return result;
 }
 
 /// Scaffolding condiviso tra i picker iOS (data e ora): stesso Container con
