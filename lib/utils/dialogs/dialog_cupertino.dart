@@ -75,29 +75,21 @@ Future<bool> _cupertinoInstructionDialog(
   required String confirmText,
   required String checkboxLabel,
 }) async {
-  final textColor = DialogUtils.textColor(context);
   bool dontShowAgain = false;
-
-  await showCupertinoDialog(
+  await CupertinoNativeAlertDialog.show(
     context: context,
-    builder: (_) => StatefulBuilder(
-      builder: (ctx, setState) => CupertinoAlertDialog(
-        title: Text(title, style: TextStyle(fontSize: 15.sp)),
-        content: Padding(
-          padding: EdgeInsets.only(top: 8.h),
-          child: Material(
-            color: Colors.transparent,
-            child: _instructionDialogContent(
-              message: message,
-              checkboxLabel: checkboxLabel,
-              dontShowAgain: dontShowAgain,
-              onToggle: (val) => setState(() => dontShowAgain = val),
-            ),
-          ),
-        ),
-        actions: [_cupertinoActionButton(ctx, confirmText, textColor, null)],
+    title: title,
+    content: message,
+    actions: [
+      CupertinoNativeDialogAction(
+        child: Text(checkboxLabel),
+        onPressed: () => dontShowAgain = true,
       ),
-    ),
+      CupertinoNativeDialogAction(
+        child: Text(confirmText),
+        isDefaultAction: true,
+      ),
+    ],
   );
   return dontShowAgain;
 }
