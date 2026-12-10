@@ -196,20 +196,26 @@ Future<T?> _cupertinoPickerSheet<T>(
   return await showCupertinoModalPopup<T>(
     context: context,
     builder: (ctx) => Container(
-      height: 300.h,
       decoration: BoxDecoration(
         color: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      child: Column(
-        children: [
-          PickerHeader(
-            textColor: DialogUtils.textColor(context),
-            onConfirm: buildOnConfirm(ctx),
-          ),
-          Divider(height: 0, thickness: 1.h),
-          Expanded(child: picker),
-        ],
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PickerHeader(
+              textColor: DialogUtils.textColor(context),
+              onConfirm: buildOnConfirm(ctx),
+            ),
+            Divider(height: 0, thickness: 1.h),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              child: Center(child: picker),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -227,11 +233,13 @@ Future<DateTime?> _cupertinoDatePicker(
     context,
     isDark: isDark,
     buildOnConfirm: (ctx) => () => Navigator.pop(ctx, tempPicked),
-    picker: CupertinoDatePicker(
-      mode: CupertinoDatePickerMode.date,
+    picker: CupertinoNativeDatePicker(
+      mode: flutter_cupertino.CupertinoDatePickerMode.date,
+      style: CupertinoNativeDatePickerStyle.graphical,
       initialDateTime: initialDate,
       minimumDate: minDate,
       maximumDate: maxDate,
+      activeColor: AppColors.primary,
       onDateTimeChanged: (val) => tempPicked = val,
     ),
   );
@@ -248,8 +256,9 @@ Future<TimeOfDay?> _cupertinoTimePicker(
     context,
     isDark: isDark,
     buildOnConfirm: (ctx) => () => Navigator.pop(ctx, picked),
-    picker: CupertinoDatePicker(
-      mode: CupertinoDatePickerMode.time,
+    picker: CupertinoNativeDatePicker(
+      mode: flutter_cupertino.CupertinoDatePickerMode.time,
+      style: CupertinoNativeDatePickerStyle.wheel,
       initialDateTime: DateTime(
         now.year,
         now.month,
@@ -257,12 +266,12 @@ Future<TimeOfDay?> _cupertinoTimePicker(
         initialTime.hour,
         initialTime.minute,
       ),
-      use24hFormat: true,
-      onDateTimeChanged: (val) => picked = TimeOfDay(hour: val.hour, minute: val.minute),
+      activeColor: AppColors.primary,
+      onDateTimeChanged: (val) =>
+          picked = TimeOfDay(hour: val.hour, minute: val.minute),
     ),
   );
 }
-
 /// Header con Annulla/Conferma per i picker a comparsa iOS (data, ora).
 class PickerHeader extends StatelessWidget {
   final Color textColor;

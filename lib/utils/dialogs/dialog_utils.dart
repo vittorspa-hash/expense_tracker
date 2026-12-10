@@ -4,10 +4,15 @@ import 'package:expense_tracker/config/app_colors.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/cupertino.dart' as flutter_cupertino
+    show CupertinoDatePickerMode;
 import 'package:cupertino_native_ui/cupertino_native_ui.dart'
     show
         CupertinoNativeActionSheet,
         CupertinoNativeAlertDialog,
+        CupertinoNativeDatePicker,
+        CupertinoNativeDatePickerStyle,
         CupertinoNativeDialogAction;
 
 part 'dialog_cupertino.dart';
