@@ -43,23 +43,29 @@ Widget _cupertinoSheetAction(
   );
 }
 
-Future<T?> _cupertinoGenericDialog<T>(
+Future<bool?> _cupertinoGenericDialog(
   BuildContext context, {
   required String title,
   required String content,
-  required List<Widget> actions,
+  required List<_DialogActionSpec> actions,
 }) async {
-  return await showCupertinoDialog<T>(
+  bool? result;
+  await CupertinoNativeAlertDialog.show(
     context: context,
-    builder: (_) => CupertinoAlertDialog(
-      title: Text(title, style: TextStyle(fontSize: 15.sp)),
-      content: Padding(
-        padding: EdgeInsets.only(top: 8.h),
-        child: Text(content, style: TextStyle(fontSize: 14.sp)),
-      ),
-      actions: actions,
-    ),
+    title: title,
+    content: content,
+    actions: actions
+        .map(
+          (a) => CupertinoNativeDialogAction(
+            isDefaultAction: a.isCancel,
+            isDestructiveAction: a.isDestructive,
+            onPressed: () => result = a.value,
+            child: Text(a.text),
+          ),
+        )
+        .toList(),
   );
+  return result;
 }
 
 Future<bool> _cupertinoInstructionDialog(

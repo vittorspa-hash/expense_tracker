@@ -50,19 +50,29 @@ Widget _materialSheetAction({
   );
 }
 
-Future<T?> _materialGenericDialog<T>(
+Future<bool?> _materialGenericDialog(
   BuildContext context, {
   required String title,
   required String content,
-  required List<Widget> actions,
+  required List<_DialogActionSpec> actions,
 }) async {
-  return await showDialog<T>(
+  final color = DialogUtils.textColor(context);
+  return await showDialog<bool>(
     context: context,
-    builder: (_) => AlertDialog(
+    builder: (ctx) => AlertDialog(
       shape: _materialRoundedRectangleBorder(),
       title: Text(title, style: TextStyle(fontSize: 15.sp)),
       content: Text(content, style: TextStyle(fontSize: 14.sp)),
-      actions: actions,
+      actions: actions
+          .map(
+            (a) => _materialActionButton(
+              ctx,
+              a.text,
+              a.isDestructive ? AppColors.delete : color,
+              a.value,
+            ),
+          )
+          .toList(),
     ),
   );
 }

@@ -4,6 +4,8 @@ import 'package:expense_tracker/config/app_colors.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cupertino_native_ui/cupertino_native_ui.dart'
+    show CupertinoNativeAlertDialog, CupertinoNativeDialogAction;
 
 part 'dialog_cupertino.dart';
 part 'dialog_material.dart';
@@ -22,6 +24,20 @@ part 'dialog_material.dart';
 ///   una piattaforma specifica.
 /// - dialog_cupertino.dart: implementazioni e widget specifici per iOS.
 /// - dialog_material.dart: implementazioni e widget specifici per Android.
+
+class _DialogActionSpec {
+  final String text;
+  final bool? value;
+  final bool isCancel; // iOS: azione in grassetto con ruolo "annulla"
+  final bool isDestructive;
+
+  const _DialogActionSpec(
+    this.text, {
+    this.value,
+    this.isCancel = false,
+    this.isDestructive = false,
+  });
+}
 
 class DialogUtils {
   // --- HELPER CONDIVISI (non legati a una piattaforma specifica) ---
@@ -44,9 +60,9 @@ class DialogUtils {
 
   /// Titolo standard per i bottom sheet, identico su entrambe le piattaforme.
   static Widget buildSheetTitle(String title) => Text(
-        title,
-        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
-      );
+    title,
+    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
+  );
 
   /// Pulsante d'azione per i Dialoghi (Alert). Dispatcha alla variante
   /// per-piattaforma: iOS (CupertinoDialogAction) o Android (TextButton).
@@ -101,7 +117,7 @@ class DialogUtils {
       context: context,
       title: title,
       content: content,
-      actions: (ctx, color) => [buildActionButton(ctx, loc.ok, color)],
+      actions: [_DialogActionSpec(loc.ok, isCancel: true)],
     );
   }
 
@@ -118,17 +134,17 @@ class DialogUtils {
     final effectiveConfirmText = confirmText ?? loc.confirm;
     final effectiveCancelText = cancelText ?? loc.cancel;
 
-    final destructive = isDestructiveAction(context, effectiveConfirmText);
-    final color = textColor(context);
-    final confirmColor = destructive ? AppColors.delete : color;
-
-    return await _showGenericDialog<bool>(
+    return await _showGenericDialog(
       context: context,
       title: title,
       content: content,
-      actions: (ctx, _) => [
-        buildActionButton(ctx, effectiveCancelText, color, false),
-        buildActionButton(ctx, effectiveConfirmText, confirmColor, true),
+      actions: [
+        _DialogActionSpec(effectiveCancelText, value: false, isCancel: true),
+        _DialogActionSpec(
+          effectiveConfirmText,
+          value: true,
+          isDestructive: isDestructiveAction(context, effectiveConfirmText),
+        ),
       ],
     );
   }
@@ -263,8 +279,16 @@ class DialogUtils {
     final dark = isDark(context);
 
     return isIOS
-        ? await _cupertinoTimePicker(context, initialTime: initialTime, isDark: dark)
-        : await _materialTimePicker(context, initialTime: initialTime, isDark: dark);
+        ? await _cupertinoTimePicker(
+            context,
+            initialTime: initialTime,
+            isDark: dark,
+          )
+        : await _materialTimePicker(
+            context,
+            initialTime: initialTime,
+            isDark: dark,
+          );
   }
 
   static Future<String?> showYearPickerAdaptive(
@@ -297,25 +321,24 @@ class DialogUtils {
 
   // --- PRIVATE DISPATCH: DIALOGO GENERICO (Info/Confirm) ---
 
-  static Future<T?> _showGenericDialog<T>({
+  static Future<bool?> _showGenericDialog({
     required BuildContext context,
     required String title,
     required String content,
-    required List<Widget> Function(BuildContext, Color) actions,
+    required List<_DialogActionSpec> actions,
   }) async {
-    final color = textColor(context);
     return isIOS
-        ? await _cupertinoGenericDialog<T>(
+        ? await _cupertinoGenericDialog(
             context,
             title: title,
             content: content,
-            actions: actions(context, color),
+            actions: actions,
           )
-        : await _materialGenericDialog<T>(
+        : await _materialGenericDialog(
             context,
             title: title,
             content: content,
-            actions: actions(context, color),
+            actions: actions,
           );
   }
 }
@@ -350,7 +373,9 @@ class DialogCheckboxRow extends StatelessWidget {
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           SizedBox(width: 6.w),
-          Flexible(child: Text(label, style: TextStyle(fontSize: 13.sp))),
+          Flexible(
+            child: Text(label, style: TextStyle(fontSize: 13.sp)),
+          ),
         ],
       ),
     );
@@ -374,7 +399,11 @@ Widget _instructionDialogContent({
         textAlign: TextAlign.center,
       ),
       SizedBox(height: 16.h),
-      DialogCheckboxRow(value: dontShowAgain, label: checkboxLabel, onChanged: onToggle),
+      DialogCheckboxRow(
+        value: dontShowAgain,
+        label: checkboxLabel,
+        onChanged: onToggle,
+      ),
     ],
   );
 }
@@ -459,10 +488,14 @@ class _InputDialogWidgetState extends State<InputDialogWidget> {
             cursorColor: AppColors.primary,
             obscureText: hide,
             keyboardType: field["keyboardType"] ?? TextInputType.text,
-            textInputAction: isLast ? TextInputAction.done : TextInputAction.next,
+            textInputAction: isLast
+                ? TextInputAction.done
+                : TextInputAction.next,
             onSubmitted: (_) {
               final scope = FocusScope.of(context);
-              isLast ? scope.unfocus() : scope.requestFocus(_focusNodes[index + 1]);
+              isLast
+                  ? scope.unfocus()
+                  : scope.requestFocus(_focusNodes[index + 1]);
             },
             style: TextStyle(fontSize: 15.sp),
             decoration: InputDecoration(
@@ -501,7 +534,10 @@ class _InputDialogWidgetState extends State<InputDialogWidget> {
         alignment: Alignment.centerRight,
         child: TextButton(
           onPressed: widget.onForgotPassword,
-          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size(0, 30.h)),
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: Size(0, 30.h),
+          ),
           child: Text(
             loc.forgotPassword,
             style: TextStyle(
