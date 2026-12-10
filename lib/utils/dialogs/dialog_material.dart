@@ -1,14 +1,31 @@
 part of 'dialog_utils.dart';
 
-// --- IMPLEMENTAZIONI MATERIAL (Android) ---
-// Tutte le costruzioni di widget/dialog specifiche per lo stile Material.
-// Funzioni private alla libreria: richiamate solo da dialog_utils.dart.
+/// FILE: dialog_material.dart
+/// DESCRIZIONE: Implementazioni Android dei dialoghi, con widget Material.
+/// Funzioni private alla libreria (part of): richiamate solo da
+/// dialog_utils.dart.
+///
+/// Hanno lo stesso risultato delle varianti iOS (dialog_cupertino.dart), ma
+/// qui i dialoghi sono widget Flutter: si chiudono con Navigator.pop e
+/// restituiscono il valore dell'azione scelta, oppure null se l'utente tocca
+/// fuori. Rispetto a iOS, il dialogo "Non mostrare più" ha una vera checkbox e
+/// il dialogo di input ha l'occhio per la password e il link "Password
+/// dimenticata?" che lascia il dialogo aperto.
+///
+/// Organizzazione:
+/// - Helper condivisi (forma dei dialoghi, pulsanti).
+/// - Dialoghi: generico (info/conferma), istruzioni, input.
+/// - Sheet: ordinamento, anno.
+/// - Picker di data e ora (con il tema dell'app).
+
+// --- HELPER CONDIVISI ---
 
 RoundedRectangleBorder _materialRoundedRectangleBorder() =>
     RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r));
 
-/// Helper centralizzato per i pulsanti di azione dei dialoghi Material.
-/// Gestisce sia la chiusura diretta con valore (Navigator.pop) che callback personalizzate.
+/// Pulsante d'azione dei dialoghi Material. Di default chiude il dialogo
+/// restituendo [returnValue] (Navigator.pop); con [onPressed] esegue invece
+/// una callback personalizzata, senza chiudere.
 Widget _materialActionButton(
   BuildContext context,
   String text,
@@ -26,7 +43,8 @@ Widget _materialActionButton(
   );
 }
 
-/// Helper centralizzato per i pulsanti nei Bottom Sheet.
+/// Pulsante d'azione dei bottom sheet Material (Annulla e simili): rosso se
+/// distruttivo, altrimenti del colore del testo del tema.
 Widget _materialSheetAction({
   required String text,
   required VoidCallback onPressed,
@@ -43,13 +61,15 @@ Widget _materialSheetAction({
       overlayColor: color.withValues(alpha: 0.12),
     ),
     onPressed: onPressed,
-    child: Text(
-      text,
-      style: TextStyle(fontSize: 17.sp),
-    ),
+    child: Text(text, style: TextStyle(fontSize: 17.sp)),
   );
 }
 
+// --- DIALOGHI ---
+
+/// Dialogo generico (info e conferma): titolo, testo e una lista di azioni.
+/// Restituisce il valore dell'azione scelta, oppure null se l'utente tocca
+/// fuori. Le azioni distruttive sono in rosso.
 Future<bool?> _materialGenericDialog(
   BuildContext context, {
   required String title,
@@ -77,6 +97,8 @@ Future<bool?> _materialGenericDialog(
   );
 }
 
+/// Dialogo con checkbox "Non mostrare più". Restituisce true se la checkbox
+/// era selezionata alla chiusura del dialogo, false altrimenti.
 Future<bool> _materialInstructionDialog(
   BuildContext context, {
   required String title,
@@ -92,7 +114,10 @@ Future<bool> _materialInstructionDialog(
     builder: (_) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
         shape: _materialRoundedRectangleBorder(),
-        title: Text(title, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
+        title: Text(
+          title,
+          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+        ),
         content: _instructionDialogContent(
           message: message,
           checkboxLabel: checkboxLabel,
@@ -106,6 +131,10 @@ Future<bool> _materialInstructionDialog(
   return dontShowAgain;
 }
 
+/// Contenitore del dialogo di input (usato da InputDialogWidget in
+/// dialog_utils.dart): titolo, contenuto scorrevole e azioni Annulla/Conferma.
+/// Annulla chiude con null; Conferma esegue [onConfirm], che chiude
+/// restituendo i testi dei campi.
 Widget _materialInputDialogChrome(
   BuildContext context, {
   required String title,
@@ -117,7 +146,10 @@ Widget _materialInputDialogChrome(
 }) {
   return AlertDialog(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
-    title: Text(title, style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.bold)),
+    title: Text(
+      title,
+      style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.bold),
+    ),
     content: SingleChildScrollView(child: content),
     actions: [
       _materialActionButton(context, cancelText, textColor, null),
@@ -126,6 +158,10 @@ Widget _materialInputDialogChrome(
   );
 }
 
+// --- SHEET ---
+
+/// Bottom sheet per l'ordinamento. Restituisce il "criteria" dell'opzione
+/// scelta, oppure null se l'utente annulla o tocca fuori.
 Future<String?> _materialSortSheet(
   BuildContext context, {
   required bool isDark,
@@ -133,7 +169,6 @@ Future<String?> _materialSortSheet(
   required String title,
   required String cancelLabel,
 }) async {
-
   return await showModalBottomSheet<String>(
     context: context,
     shape: _materialRoundedRectangleBorder(),
@@ -146,7 +181,10 @@ Future<String?> _materialSortSheet(
           const Divider(),
           ...options.map(
             (opt) => ListTile(
-              title: Text(opt["title"] ?? "", style: TextStyle(fontSize: 17.sp)),
+              title: Text(
+                opt["title"] ?? "",
+                style: TextStyle(fontSize: 17.sp),
+              ),
               onTap: () => Navigator.pop(context, opt["criteria"]),
             ),
           ),
@@ -164,6 +202,9 @@ Future<String?> _materialSortSheet(
   );
 }
 
+/// Bottom sheet per la scelta dell'anno, con lista scorrevole e anno
+/// selezionato in grassetto. Restituisce l'anno scelto, oppure null se
+/// l'utente annulla o tocca fuori.
 Future<String?> _materialYearPicker(
   BuildContext context, {
   required List<String> years,
@@ -175,13 +216,13 @@ Future<String?> _materialYearPicker(
   final txtColor = DialogUtils.textColor(context);
 
   Widget buildItem(String year) => Text(
-        year,
-        style: TextStyle(
-          color: txtColor,
-          fontWeight: year == selectedYear ? FontWeight.bold : FontWeight.normal,
-          fontSize: 16.sp,
-        ),
-      );
+    year,
+    style: TextStyle(
+      color: txtColor,
+      fontWeight: year == selectedYear ? FontWeight.bold : FontWeight.normal,
+      fontSize: 16.sp,
+    ),
+  );
 
   return await showModalBottomSheet<String>(
     context: context,
@@ -224,6 +265,10 @@ Future<String?> _materialYearPicker(
   );
 }
 
+// --- PICKER DI DATA E ORA ---
+
+/// Selettore di data Material con i colori e la forma dell'app. Restituisce la
+/// data scelta, oppure null se l'utente annulla.
 Future<DateTime?> _materialDatePicker(
   BuildContext context, {
   required DateTime initialDate,
@@ -249,7 +294,9 @@ Future<DateTime?> _materialDatePicker(
               overlayColor: btnColor.withValues(alpha: 0.12),
             ),
           ),
-          datePickerTheme: DatePickerThemeData(shape: _materialRoundedRectangleBorder()),
+          datePickerTheme: DatePickerThemeData(
+            shape: _materialRoundedRectangleBorder(),
+          ),
         ),
         child: child!,
       );
@@ -257,18 +304,21 @@ Future<DateTime?> _materialDatePicker(
   );
 }
 
+/// Palette del selettore di ora, chiara o scura.
 ColorScheme _materialTimePickerColorScheme(bool dark) => ColorScheme(
-      brightness: dark ? Brightness.dark : Brightness.light,
-      primary: AppColors.primary,
-      onPrimary: AppColors.textLight,
-      secondary: AppColors.primary,
-      onSecondary: AppColors.textLight,
-      surface: dark ? AppColors.backgroundDark : AppColors.backgroundLight,
-      onSurface: dark ? AppColors.textLight : AppColors.textDark,
-      error: AppColors.delete,
-      onError: AppColors.textLight,
-    );
+  brightness: dark ? Brightness.dark : Brightness.light,
+  primary: AppColors.primary,
+  onPrimary: AppColors.textLight,
+  secondary: AppColors.primary,
+  onSecondary: AppColors.textLight,
+  surface: dark ? AppColors.backgroundDark : AppColors.backgroundLight,
+  onSurface: dark ? AppColors.textLight : AppColors.textDark,
+  error: AppColors.delete,
+  onError: AppColors.textLight,
+);
 
+/// Selettore di ora Material con i colori dell'app. Restituisce l'ora scelta,
+/// oppure null se l'utente annulla.
 Future<TimeOfDay?> _materialTimePicker(
   BuildContext context, {
   required TimeOfDay initialTime,
@@ -289,8 +339,12 @@ Future<TimeOfDay?> _materialTimePicker(
           ),
         ),
         timePickerTheme: TimePickerThemeData(
-          backgroundColor: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
-          dialBackgroundColor: isDark ? AppColors.cardDark : AppColors.cardLight,
+          backgroundColor: isDark
+              ? AppColors.backgroundDark
+              : AppColors.backgroundLight,
+          dialBackgroundColor: isDark
+              ? AppColors.cardDark
+              : AppColors.cardLight,
           entryModeIconColor: AppColors.primary,
         ),
       ),
