@@ -94,30 +94,63 @@ Future<bool> _cupertinoInstructionDialog(
   return dontShowAgain;
 }
 
-Widget _cupertinoInputDialogChrome(
+Future<List<String>?> _cupertinoInputDialog(
   BuildContext context, {
   required String title,
-  required Widget content,
-  required String cancelText,
+  required List<Map<String, dynamic>> fields,
   required String confirmText,
-  required Color textColor,
-  required VoidCallback onConfirm,
-}) {
-  return CupertinoAlertDialog(
-    title: Text(title, style: TextStyle(fontSize: 16.sp)),
-    content: Padding(
-      padding: EdgeInsets.only(top: 8.h),
-      child: Material(color: Colors.transparent, child: content),
-    ),
-    actions: [
-      DialogUtils.buildActionButton(context, cancelText, textColor, null),
-      CupertinoDialogAction(
-        isDefaultAction: true,
-        onPressed: onConfirm,
-        child: Text(confirmText, style: TextStyle(color: textColor, fontSize: 14.sp)),
-      ),
-    ],
-  );
+  required String cancelText,
+  VoidCallback? onForgotPassword,
+}) async {
+  final loc = AppLocalizations.of(context)!;
+  final controllers = fields
+      .map((f) => TextEditingController(text: f["initialValue"] ?? ""))
+      .toList();
+  List<String>? result;
+  bool forgotPassword = false;
+
+  try {
+    await CupertinoNativeAlertDialog.show(
+      context: context,
+      title: title,
+      textFields: List.generate(fields.length, (i) {
+        final f = fields[i];
+        final keyboardType =
+            f["keyboardType"] as TextInputType? ?? TextInputType.text;
+        final obscure = f["obscureText"] == true;
+        final plain = obscure || keyboardType == TextInputType.emailAddress;
+        return CupertinoNativeTextField(
+          controller: controllers[i],
+          placeholder: (f["hintText"] ?? f["label"]) as String?,
+          keyboardType: keyboardType,
+          obscureText: obscure,
+          autocorrect: !plain,
+        );
+      }),
+      actions: [
+        CupertinoNativeDialogAction(
+          child: Text(confirmText),
+          onPressed: () => result = controllers.map((c) => c.text).toList(),
+        ),
+        if (onForgotPassword != null)
+          CupertinoNativeDialogAction(
+            child: Text(loc.forgotPassword),
+            onPressed: () => forgotPassword = true,
+          ),
+        CupertinoNativeDialogAction(
+          child: Text(cancelText),
+          isDefaultAction: true,
+        ),
+      ],
+    );
+  } finally {
+    for (final c in controllers) {
+      c.dispose();
+    }
+  }
+
+  if (forgotPassword) onForgotPassword?.call();
+  return result;
 }
 
 Future<String?> _cupertinoSortSheet(

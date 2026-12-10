@@ -5,7 +5,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 // ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart' as flutter_cupertino
+import 'package:flutter/cupertino.dart'
+    as flutter_cupertino
     show CupertinoDatePickerMode;
 import 'package:cupertino_native_ui/cupertino_native_ui.dart'
     show
@@ -15,7 +16,8 @@ import 'package:cupertino_native_ui/cupertino_native_ui.dart'
         CupertinoNativeDatePicker,
         CupertinoNativeDatePickerStyle,
         CupertinoNativeDialogAction,
-        CupertinoNativeGlassContainer;
+        CupertinoNativeGlassContainer,
+        CupertinoNativeTextField;
 
 part 'dialog_cupertino.dart';
 part 'dialog_material.dart';
@@ -201,24 +203,28 @@ class DialogUtils {
   }) async {
     if (!context.mounted) return null;
     final loc = AppLocalizations.of(context)!;
-
-    final widget = InputDialogWidget(
-      title: title,
-      fields: fields,
-      confirmText: confirmText ?? loc.save,
-      cancelText: cancelText ?? loc.cancel,
-      onForgotPassword: onForgotPassword,
-    );
+    final effectiveConfirmText = confirmText ?? loc.save;
+    final effectiveCancelText = cancelText ?? loc.cancel;
 
     if (isIOS) {
-      return await showCupertinoDialog<List<String>>(
-        context: context,
-        builder: (_) => widget,
+      return await _cupertinoInputDialog(
+        context,
+        title: title,
+        fields: fields,
+        confirmText: effectiveConfirmText,
+        cancelText: effectiveCancelText,
+        onForgotPassword: onForgotPassword,
       );
     }
     return await showDialog<List<String>>(
       context: context,
-      builder: (_) => widget,
+      builder: (_) => InputDialogWidget(
+        title: title,
+        fields: fields,
+        confirmText: effectiveConfirmText,
+        cancelText: effectiveCancelText,
+        onForgotPassword: onForgotPassword,
+      ),
     );
   }
 
@@ -572,24 +578,14 @@ class _InputDialogWidgetState extends State<InputDialogWidget> {
       ],
     );
 
-    return DialogUtils.isIOS
-        ? _cupertinoInputDialogChrome(
-            context,
-            title: widget.title,
-            content: content,
-            cancelText: widget.cancelText,
-            confirmText: widget.confirmText,
-            textColor: _textColor,
-            onConfirm: _onConfirm,
-          )
-        : _materialInputDialogChrome(
-            context,
-            title: widget.title,
-            content: content,
-            cancelText: widget.cancelText,
-            confirmText: widget.confirmText,
-            textColor: _textColor,
-            onConfirm: _onConfirm,
-          );
+    return _materialInputDialogChrome(
+      context,
+      title: widget.title,
+      content: content,
+      cancelText: widget.cancelText,
+      confirmText: widget.confirmText,
+      textColor: _textColor,
+      onConfirm: _onConfirm,
+    );
   }
 }
