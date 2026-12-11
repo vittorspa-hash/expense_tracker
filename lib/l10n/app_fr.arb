@@ -102,15 +102,7 @@
     "expenseInstructionTitle": "Création ou modification d'une dépense",
     "expenseInstructionMessage": "Pour confirmer la création ou la modification d'une dépense, maintenez l'écran enfoncé.",
     "profileTitle": "Profil",
-    "dataUpdated": "Données mises à jour avec succès !",
-    "refreshError": "Erreur d'actualisation : {error}",
-    "@refreshError": {
-        "placeholders": {
-            "error": {
-                "type": "String"
-            }
-        }
-    },
+    "refreshFailed": "Impossible d'actualiser les données. Veuillez réessayer plus tard.",
     "profilePictureUpdated": "Photo de profil mise à jour !",
     "removePictureTitle": "Supprimer la photo",
     "removePictureMessage": "Êtes-vous sûr de vouloir supprimer la photo de profil ?",

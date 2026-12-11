@@ -102,15 +102,7 @@
     "expenseInstructionTitle": "Creating or editing an expense",
     "expenseInstructionMessage": "To confirm the creation or editing of an expense, press and hold on the screen.",
     "profileTitle": "Profile",
-    "dataUpdated": "Data updated successfully!",
-    "refreshError": "Refresh error: {error}",
-    "@refreshError": {
-        "placeholders": {
-            "error": {
-                "type": "String"
-            }
-        }
-    },
+    "refreshFailed": "Unable to refresh data. Please try again later.",
     "profilePictureUpdated": "Profile picture updated!",
     "removePictureTitle": "Remove picture",
     "removePictureMessage": "Are you sure you want to delete your profile picture?",

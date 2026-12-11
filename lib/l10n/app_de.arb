@@ -102,15 +102,7 @@
     "expenseInstructionTitle": "Ausgabe erstellen oder bearbeiten",
     "expenseInstructionMessage": "Halte den Bildschirm gedrückt, um das Erstellen oder Bearbeiten einer Ausgabe zu bestätigen.",
     "profileTitle": "Profil",
-    "dataUpdated": "Daten aktualisiert erfolgreich!",
-    "refreshError": "Aktualisierungsfehler: {error}",
-    "@refreshError": {
-        "placeholders": {
-            "error": {
-                "type": "String"
-            }
-        }
-    },
+    "refreshFailed": "Daten konnten nicht aktualisiert werden. Bitte versuche es später erneut.",
     "profilePictureUpdated": "Profilbild aktualisiert!",
     "removePictureTitle": "Bild entfernen",
     "removePictureMessage": "Bist du sicher, dass du dein Profilbild löschen möchtest?",

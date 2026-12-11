@@ -102,15 +102,7 @@
     "expenseInstructionTitle": "Creazione o modifica di una spesa",
     "expenseInstructionMessage": "Per confermare la creazione o la modifica di una spesa, tieni premuto sullo schermo.",
     "profileTitle": "Profilo",
-    "dataUpdated": "Dati aggiornati con successo!",
-    "refreshError": "Errore refresh: {error}",
-    "@refreshError": {
-        "placeholders": {
-            "error": {
-                "type": "String"
-            }
-        }
-    },
+    "refreshFailed": "Impossibile aggiornare i dati. Riprova più tardi.",
     "profilePictureUpdated": "Immagine profilo aggiornata!",
     "removePictureTitle": "Rimuovi immagine",
     "removePictureMessage": "Sei sicuro di voler eliminare la foto profilo?",

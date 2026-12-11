@@ -73,20 +73,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
         onRefresh: () async {
           try {
             await ref.read(profileNotifierProvider.notifier).refreshUser();
-            if (context.mounted) {
-              SnackbarUtils.show(
-                context: context,
-                title: loc.successTitle,
-                message: loc.dataUpdated,
-                navBar: true,
-              );
-            }
           } catch (e) {
             if (context.mounted) {
               SnackbarUtils.show(
                 context: context,
                 title: loc.errorTitle,
-                message: loc.refreshError(e.toString()),
+                message: loc.refreshFailed,
                 navBar: true,
               );
             }

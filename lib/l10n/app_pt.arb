@@ -102,15 +102,7 @@
     "expenseInstructionTitle": "Criação ou edição de despesa",
     "expenseInstructionMessage": "Para confirmar a criação ou edição de uma despesa, mantenha a tela pressionada.",
     "profileTitle": "Perfil",
-    "dataUpdated": "Dados atualizados com sucesso!",
-    "refreshError": "Erro ao atualizar: {error}",
-    "@refreshError": {
-        "placeholders": {
-            "error": {
-                "type": "String"
-            }
-        }
-    },
+    "refreshFailed": "Não foi possível atualizar os dados. Tente novamente mais tarde.",
     "profilePictureUpdated": "Foto de perfil atualizada!",
     "removePictureTitle": "Remover foto",
     "removePictureMessage": "Tem certeza de que deseja remover a foto de perfil?",
