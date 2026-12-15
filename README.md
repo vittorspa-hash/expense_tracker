@@ -85,24 +85,68 @@ e l'utente interagisce con una spesa "incompleta", l'app scarica silenziosamente
 ---
 
 ## 🗂️ Struttura del progetto
-- `lib/main.dart` → Entry Point: Configurazione ambiente, inizializzazione Firebase e avvio dell'applicazione all'interno di un ProviderScope
-- `lib/app.dart` → App Configuration: Tema, localizzazione, routing e gestione lifecycle
-- `lib/components/` →  UI Components: Widget UI riutilizzabili divisi per contesto
-- `lib/config/` → Configuration: File di configurazione centralizzati (di, tema, lingue, routing)
-  - `lib/config/di` → **Dependency Injection Layer**: definizione, configurazione ed esportazione dei provider di Riverpod
-- `lib/l10n/` → Localization: File .arb con stringhe tradotte in 6 lingue
-- `lib/models/` → Domain Models: Data classes e modelli di dominio
-- `lib/pages/` → Screens: Schermate dell'applicazione
-- `lib/notifiers/` → **State Management Layer**: Gestiscono lo stato UI e orchestrano chiamate ai service. 
-- `lib/repositories/` → **Data Access Layer**: Accesso diretto ai dati (Firestore CRUD operations)
-- `lib/services/` → **Business Logic Layer**: Servizi core delegati alla logica applicativa pura, orchestrati dai Notifier
-- `lib/utils/` → Utilities: Motore di calcolo, sistema dialoghi adattivi, gestione snackbar e animazioni
+
+Il progetto segue un'architettura **feature-first**: il codice è organizzato per funzionalità
+e non per tipo di file. Ogni feature contiene i propri layer (UI, state, logica, dati) e
+dichiara i propri provider Riverpod.
+
+```
+lib/
+├── main.dart        → Entry point: ambiente, inizializzazione Firebase, ProviderScope
+├── app.dart         → Configurazione app: tema, localizzazione, routing, lifecycle
+├── l10n/            → File .arb e localizzazioni generate (6 lingue)
+├── core/            → Codice condiviso, indipendente da qualsiasi feature
+│   ├── config/      → Colori, tema, locale supportate, opzioni Firebase
+│   ├── di/          → Provider di infrastruttura (SharedPreferences, HTTP client, FirebaseAuth)
+│   ├── utils/       → Sistema di dialoghi adattivi, snackbar, animazioni, clipboard
+│   └── widgets/     → Widget condivisi tra più feature
+└── features/        → Una cartella per ogni funzionalità
+```
+
+### Anatomia di una feature
+Ogni feature contiene solo le cartelle di cui ha bisogno:
+
+```
+features/<feature>/
+├── di/              → Provider Riverpod della feature
+├── models/          → Domain model e data class
+├── repositories/    → Accesso ai dati (Firestore)
+├── services/        → Logica di business, orchestrata dai notifier
+├── notifiers/       → Stato dell'interfaccia (Riverpod Notifier)
+├── pages/           → Schermate
+├── widgets/         → Componenti UI della feature
+└── utils/           → Utility specifiche della feature
+```
+
+### Le feature
+
+| Feature | Responsabilità | Dipende da |
+|---|---|---|
+| `auth` | Login, registrazione, recupero password, verifica email | — |
+| `currency` | Valuta dell'app, modello `ExpenseCurrency`, tassi di cambio (Frankfurter) e cache | — |
+| `notification` | Notifiche locali: promemoria giornaliero e avviso di superamento limite | — |
+| `theme` | Tema chiaro/scuro e relativa persistenza | — |
+| `language` | Lingua dell'app e relativa persistenza | — |
+| `profile` | Dati utente, avatar, modifica nome/email/password, eliminazione account | `auth` |
+| `expenses` | Dominio delle spese: modelli, repository Firestore, service, calcolatore, form di creazione/modifica, tile | `auth`, `currency`, `notification` |
+| `home` | Home con lista spese, ricerca e ordinamento | `expenses`, `currency`, `notification` |
+| `reports` | Resoconti annuali, mensili e giornalieri con grafici | `expenses`, `currency` |
+| `settings` | Schermata impostazioni (UI che compone le altre feature) | `auth`, `currency`, `expenses`, `language`, `notification`, `theme` |
+| `navigation` | Composizione dell'app: `AuthWrapper`, `NavigationShell`, router, bottom bar | tutte le schermate |
+
+### Regole di dipendenza
+- `core/` non importa mai nulla da `features/`.
+- Le dipendenze tra feature vanno in una sola direzione (nessun ciclo): le feature di dominio
+  (`auth`, `currency`, `notification`, ...) non conoscono quelle che le usano.
+- Solo `navigation` ha il ruolo di collegare le schermate di tutte le altre feature.
+- I provider sono definiti nella cartella `di/` della feature a cui appartengono;
+  `sharedPreferencesProvider` viene sovrascritto una sola volta in `main.dart`.
 
 ---
 
 ## 🧱 Stack Tecnologico
 - **Framework:** Flutter & Dart  
-- **Architecture:** Layered Architecture (UI ↔ Riverpod Notifier ↔ Service ↔ Repository)
+- **Architecture:** Feature-first, con layer interni a ogni feature (UI ↔ Riverpod Notifier ↔ Service ↔ Repository)
 - **State Management & DI:** Riverpod
 - **Database:** Firebase Firestore  
 - **Autenticazione:** Firebase Auth  
