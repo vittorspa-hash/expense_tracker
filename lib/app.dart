@@ -1,9 +1,11 @@
-import 'package:expense_tracker/config/app_router.dart';
-import 'package:expense_tracker/config/build_theme.dart';
-import 'package:expense_tracker/config/di/riverpod_providers.dart';
-import 'package:expense_tracker/config/supported_locales.dart';
+import 'package:expense_tracker/features/navigation/utils/app_router.dart';
+import 'package:expense_tracker/core/config/build_theme.dart';
+import 'package:expense_tracker/features/language/di/language_providers.dart';
+import 'package:expense_tracker/features/notification/di/notification_providers.dart';
+import 'package:expense_tracker/features/theme/di/theme_providers.dart';
+import 'package:expense_tracker/core/config/supported_locales.dart';
 import 'package:expense_tracker/l10n/app_localizations.dart';
-import 'package:expense_tracker/pages/auth_wrapper.dart';
+import 'package:expense_tracker/features/navigation/pages/auth_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

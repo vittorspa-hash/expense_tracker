@@ -1,6 +1,7 @@
 import 'package:expense_tracker/app.dart';
-import 'package:expense_tracker/config/di/riverpod_providers.dart';
-import 'package:expense_tracker/config/firebase_options.dart';
+import 'package:expense_tracker/core/di/infrastructure_providers.dart';
+import 'package:expense_tracker/features/language/di/language_providers.dart';
+import 'package:expense_tracker/core/config/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
