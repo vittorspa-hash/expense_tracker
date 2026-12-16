@@ -39,7 +39,7 @@ supporto a notifiche, dark mode, localizzazione completa (IT, EN, FR, ES, DE, PT
     - USD ($),
     - GBP (£),
     - JPY (¥).
-  - Conversione in tempo reale basata su API (Frankfurter).
+  - Conversione tramite API Frankfurter, con tassi salvati per ogni spesa.
 - **Categorie spese**:
   - Classificazione delle spese per categoria
   - Visualizzazione della distribuzione tramite grafico a torta nella YearsPage
@@ -63,10 +63,10 @@ supporto a notifiche, dark mode, localizzazione completa (IT, EN, FR, ES, DE, PT
 ---
 
 ## 🌟 Feature Spotlight: Cloud Sync & Smart Multi-Currency
-L'architettura unisce la potenza di Cloud Firestore per la sincronizzazione real-time tra dispositivi con una logica custom per la coerenza finanziaria:
+L'architettura unisce la sincronizzazione su Cloud Firestore tra dispositivi con una logica custom per la coerenza finanziaria:
 
-1. **Cloud-First & Multi-Device**: Ogni spesa viene salvata direttamente su Firestore. Questo garantisce che i dati siano 
-accessibili e sincronizzati istantaneamente su qualsiasi dispositivo su cui l'utente effettui il login.
+1. **Cloud-First & Multi-Device**: Ogni spesa viene salvata su Firestore, così i dati sono
+accessibili da qualsiasi dispositivo su cui l'utente effettui il login.
 2. **Snapshot dei Tassi Storici**: Al momento della creazione di una spesa, vengono scaricati e "congelati" i tassi di cambio attuali. 
 Una spesa di 100$ fatta 6 mesi fa manterrà il suo controvalore storico in €, preservando la veridicità dei report finanziari.
 3. **Hybrid Offline Resilience**:
