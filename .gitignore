@@ -109,3 +109,5 @@ migrate_working_dir/
 
 # Ignora i file di traduzione generati
 lib/l10n/*.dart
+# Widget Preview related
+.widget_preview/
