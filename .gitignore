@@ -33,6 +33,8 @@ GoogleService-Info.plist
 *.env
 .env.*
 .env.local
+lib/core/config/firebase_options.dart
+firebase.json
 
 # -------------------------------
 # 🔥 Android
