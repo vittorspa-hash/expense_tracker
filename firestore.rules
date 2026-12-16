@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /expenses/{expenseId} {
+      // Lettura ed eliminazione: solo il proprietario
+      allow read, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+
+      // Creazione: userId deve coincidere con l'utente autenticato
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+
+      // Modifica: solo il proprietario, senza poter cambiare userId
+      allow update: if request.auth != null
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+    }
+  }
+}

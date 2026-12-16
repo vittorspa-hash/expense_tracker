@@ -182,24 +182,52 @@ Il progetto include una test suite  di **82 unit test** con **~99.1% di coverage
 ---
 
 ## 🚀 Setup e installazione
-Clona il repository:
+
+Il repository **non include la configurazione Firebase**: per eseguire l'app devi
+collegarla a un tuo progetto Firebase. Finché non lo fai, il progetto non compila.
+
+### Prerequisiti
+- Flutter SDK
+- Un account Google
+- [Firebase CLI](https://firebase.google.com/docs/cli)
+
+### 1. Clona il repository
 ```bash
 git clone https://github.com/vittorspa-hash/expense_tracker.git
 cd expense_tracker
-```
-Installa le dipendenze Flutter:
-```bash
 flutter pub get
 ```
-Configura Firebase:
- - Scarica i file:
-  - `GoogleService-Info.plist` → iOS
-  - `google-services.json` → Android
- - Posizionali nelle rispettive cartelle:
-  - `ios/Runner/`
-  - `android/app/`
 
-Avvia l'app:
+### 2. Crea il progetto Firebase
+Nella [console Firebase](https://console.firebase.google.com/):
+1. Crea un nuovo progetto (il piano gratuito Spark è sufficiente).
+2. In **Authentication** abilita il provider **Email/Password**.
+3. In **Firestore Database** crea il database predefinito in modalità produzione.
+4. Nella scheda **Regole** incolla il contenuto di [`firestore.rules`](firestore.rules) e pubblica.
+5. Nella scheda **Indici** crea un indice composito:
+
+   | Raccolta | Campo | Ordine |
+   |---|---|---|
+   | `expenses` | `userId` | Crescente |
+   | `expenses` | `createdOn` | Decrescente |
+
+   Ambito della query: **Raccolta**. Attendi che lo stato diventi *Abilitato*.
+
+### 3. Collega l'app al tuo progetto
+```bash
+firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure --platforms=android,ios --out=lib/core/config/firebase_options.dart
+```
+Seleziona il progetto appena creato. Il comando genera:
+- `lib/core/config/firebase_options.dart`
+- `android/app/google-services.json`
+- `ios/Runner/GoogleService-Info.plist`
+- `firebase.json`
+
+Questi file sono esclusi da Git e non vanno committati.
+
+### 4. Avvia l'app
 ```bash
 flutter run
 ```
@@ -207,8 +235,9 @@ flutter run
 ---
 
 ## 📝 Note importanti
-- `firebase_options.dart` è incluso e contiene solo **chiavi pubbliche** Firebase; non rappresenta un rischio di sicurezza.
-- I file sensibili `GoogleService-Info.plist` e `google-services.json` **non sono tracciati su GitHub**.
+- Ogni installazione usa il proprio backend: utenti, dati e quote restano nel tuo progetto Firebase.
+- Per eseguire l'app su un iPhone fisico potresti dover cambiare il Bundle Identifier
+  e selezionare il tuo team di firma in Xcode, prima di `flutterfire configure`.
 
 ---
 
