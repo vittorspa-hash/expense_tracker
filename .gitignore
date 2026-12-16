@@ -7,9 +7,7 @@
 .build/
 coverage/
 .flutter-plugins
-.flutter-plugins-dependencies
-.flutter-plugins-dependencies 2
-.flutter-plugins-dependencies 3
+.flutter-plugins-dependencies*
 .pub-cache/
 **/doc/api/
 **/ios/Flutter/.last_build_id
@@ -53,13 +51,12 @@ app.*.map.json
 # 🔥 iOS
 # -------------------------------
 ios/Pods/
-ios/Podfile.lock
 ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
 ios/Flutter/App.framework
 ios/ServiceDefinitions.json
 DerivedData/
-*.xcworkspace
+xcuserdata/
 *.xcuserstate
 *.xcuserdatad
 
